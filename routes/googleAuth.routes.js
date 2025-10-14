@@ -11,7 +11,7 @@ router.get('/google/callback', passport.authenticate('google', { session:false, 
   try {
     const profile = req.user;
     const { email, name, picture, provider, provider_id } = profile;
-    // merge logic: existing provider or email
+
     let { data: user } = await supabase.from('users').select('id,email,name').eq('provider', provider).eq('provider_id', provider_id).maybeSingle();
     if (!user) {
       let { data: byEmail } = await supabase.from('users').select('id,email,name').eq('email', email).maybeSingle();

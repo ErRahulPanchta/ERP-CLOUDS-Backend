@@ -1,7 +1,6 @@
 import { supabase } from "../config/supabaseClient.js";
 import { v4 as uuidv4 } from "uuid";
 
-// Create Folder
 export async function createFolder(req, res) {
   try {
     const ownerId = req.userId;
@@ -26,13 +25,11 @@ export async function createFolder(req, res) {
   }
 }
 
-// List Folders (with optional parentId)
 export async function listFolders(req, res) {
   try {
-    const ownerId = req.user.id; // use user from authMiddleware
+    const ownerId = req.user.id; 
     let parentId = req.query.parentId;
 
-    // Normalize query param — ensure it's actual null
     if (!parentId || parentId.toLowerCase() === "null" || parentId.toLowerCase() === "undefined") {
       parentId = null;
     }
@@ -43,9 +40,9 @@ export async function listFolders(req, res) {
       .eq("owner_id", ownerId);
 
     if (parentId === null) {
-      query = query.is("parent_id", null); // ✅ use `.is()` for null
+      query = query.is("parent_id", null); 
     } else {
-      query = query.eq("parent_id", parentId); // ✅ only for valid UUID
+      query = query.eq("parent_id", parentId); 
     }
 
     const { data, error } = await query;
@@ -60,7 +57,6 @@ export async function listFolders(req, res) {
 }
 
 
-// Rename Folder
 export async function renameFolder(req, res) {
   try {
     const { id } = req.params;
@@ -79,12 +75,10 @@ export async function renameFolder(req, res) {
   }
 }
 
-// Delete Folder (soft delete)
 export async function deleteFolder(req, res) {
   try {
     const { id } = req.params;
 
-    // Soft delete folder
     const { error } = await supabase
       .from("folders")
       .update({ is_deleted: true })
@@ -98,7 +92,6 @@ export async function deleteFolder(req, res) {
   }
 }
 
-// Share Folder
 export async function shareFolder(req, res) {
   try {
     const { id } = req.params;

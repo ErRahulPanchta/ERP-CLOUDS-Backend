@@ -1,10 +1,8 @@
-// controllers/user.controller.js
 import { supabase } from '../config/supabaseClient.js';
 
-// Get current user
 export const me = async (req, res) => {
   try {
-    const { id } = req.user; // authMiddleware must set req.user
+    const { id } = req.user; 
     const { data: user, error } = await supabase
       .from('users')
       .select('id, email, name, phone, avatar_url, provider, created_at')
@@ -21,7 +19,6 @@ export const me = async (req, res) => {
 };
 
 
-// Update user profile
 export const updateProfile = async (req, res) => {
   try {
     const { id } = req.user;

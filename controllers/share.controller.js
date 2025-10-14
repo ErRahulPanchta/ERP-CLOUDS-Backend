@@ -2,9 +2,7 @@ import crypto from 'crypto';
 import { supabase } from '../config/supabaseClient.js';
 import { v4 as uuidv4 } from 'uuid';
 
-/**
- * Share an item with another user (internal permission)
- */
+
 export const shareItem = async (req, res) => {
   try {
     const ownerId = req.user.id;
@@ -30,15 +28,13 @@ export const shareItem = async (req, res) => {
   }
 };
 
-/**
- * Create a public share link for a file
- */
+
 export const createShareLink = async (req, res) => {
   try {
     const ownerId = req.user.id;
     const {
       item_id,
-      item_type, // "file" or "folder"
+      item_type, 
       permission_type = 'view',
       expires_at = null
     } = req.body;
@@ -47,7 +43,6 @@ export const createShareLink = async (req, res) => {
       return res.status(400).json({ error: 'Missing or invalid item_id/item_type' });
     }
 
-    // 1. Validate ownership
     const { data: item, error: fetchError } = await supabase
       .from(item_type === 'file' ? 'files' : 'folders')
       .select('id')
@@ -59,7 +54,6 @@ export const createShareLink = async (req, res) => {
       return res.status(403).json({ error: 'Not allowed or item not found' });
     }
 
-    // 2. Generate token & insert share link
     const token = crypto.randomBytes(24).toString('hex');
     const { data, error } = await supabase
       .from('share_links')

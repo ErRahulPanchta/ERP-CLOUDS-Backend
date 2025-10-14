@@ -36,14 +36,12 @@ export async function uploadFile(req, res) {
 
     const storageKey = `${ownerId}/${parentId || "root"}/${file.originalname}`;
 
-    // Upload using service role key
     const { error: uploadError } = await supabase.storage
       .from('filehaven-files')
       .upload(storageKey, file.buffer, { contentType: file.mimetype, upsert: true });
 
     if (uploadError) throw uploadError;
 
-    // Insert file metadata
     const { data, error } = await supabase
       .from('files')
       .insert([{
@@ -66,11 +64,10 @@ export async function uploadFile(req, res) {
 }
 
 
-// Upload Complete Folder
 export async function uploadFolder(req, res) {
   try {
     const ownerId = req.userId;
-    const { parentId, folderName } = req.body;  // 👈 frontend sends folderName
+    const { parentId, folderName } = req.body;  
     const files = req.files;
 
     if (!files || files.length === 0)
@@ -80,7 +77,6 @@ export async function uploadFolder(req, res) {
       return res.status(400).json({ error: "Folder name required" });
     }
 
-    // 1️⃣ Create a new folder in DB
     const { data: folderData, error: folderError } = await supabase
       .from("folders")
       .insert([
@@ -98,7 +94,6 @@ export async function uploadFolder(req, res) {
 
     const results = [];
 
-    // 2️⃣ Upload each file to Supabase Storage + DB
     for (const file of files) {
       const storageKey = `${ownerId}/${folderData.id}/${file.originalname}`;
 
@@ -117,7 +112,7 @@ export async function uploadFolder(req, res) {
           {
             id: uuidv4(),
             owner_id: ownerId,
-            parent_id: folderData.id, // 👈 attach to new folder
+            parent_id: folderData.id, 
             name: file.originalname,
             storage_key: storageKey,
             mime_type: file.mimetype,
@@ -141,7 +136,6 @@ export async function uploadFolder(req, res) {
 
 
 
-// Rename File
 export async function renameFile(req, res) {
   try {
     const { id } = req.params;
@@ -156,7 +150,6 @@ export async function renameFile(req, res) {
   }
 }
 
-// Delete File
 export async function deleteFile(req, res) {
   try {
     const { id } = req.params;
@@ -170,31 +163,28 @@ export async function deleteFile(req, res) {
   }
 }
 
-// Share File
 export async function shareFile(req, res) {
   try {
-    const { id } = req.params;       // file ID
-    const token = uuidv4();          // unique share token
-    const ownerId = req.userId;      // logged-in user ID
+    const { id } = req.params;
+    const token = uuidv4();         
+    const ownerId = req.userId;      
 
-    // Insert share link into share_links table
     const { data, error } = await supabase
       .from("share_links")
       .insert([{
-        item_id: id,                 // reference to file
-        item_type: "file",           // type is file
-        link_token: token,           // unique token
-        created_by: ownerId,         // user creating the link
-        permission_type: 'view'      // default permission
+        item_id: id,            
+        item_type: "file", 
+        link_token: token, 
+        created_by: ownerId,         
+        permission_type: 'view'  
       }])
       .select("*");
 
     if (error) throw error;
 
-    // Return shareable URL
     res.json({
       url: `${process.env.FRONTEND_BASE_URL}/share/${token}`,
-      link: data[0]                   // optional: return inserted row
+      link: data[0]                   
     });
   } catch (err) {
     console.error("shareFile error:", err);
